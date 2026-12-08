@@ -12,6 +12,7 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* C'est ce bloc qui gère le mode sombre automatique */
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
