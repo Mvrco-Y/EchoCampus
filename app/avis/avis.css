@@ -182,3 +182,21 @@
 .success-message p {
   color: var(--muted);
 }
+
+/* app/avis/avis.css (à ajouter à la fin) */
+@media (max-width: 768px) {
+  .student-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .student-profile {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .dash-title {
+    font-size: 1.5rem;
+  }
+}

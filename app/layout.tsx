@@ -21,7 +21,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <nav aria-label="Navigation principale">
             <Link href="/ecoles">Écoles</Link>
             <Link href="/avis">Donner un avis</Link>
-            <Link href="/dashboard" className="nav-cta">Espace école</Link>
+            {/* On change le lien pour pointer vers la page de connexion */}
+            <Link href="/login" className="nav-cta">Connexion</Link>
           </nav>
         </header>
 

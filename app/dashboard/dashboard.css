@@ -191,3 +191,36 @@
 .dash-review-meta { display: flex; justify-content: space-between; margin-bottom: 0.75rem; font-size: 0.9rem; color: var(--muted); }
 .dash-review-item p { color: var(--ink); line-height: 1.5; margin: 0; }
 .dash-footer { margin-top: 3rem; text-align: center; }
+
+/* app/dashboard/dashboard.css (à ajouter à la fin) */
+
+@media (max-width: 768px) {
+  .dash-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .profile-section {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .dash-title {
+    font-size: 1.5rem; /* On réduit la taille du titre */
+    line-height: 1.2;
+  }
+
+  .avatar-large {
+    width: 50px;
+    height: 50px;
+    font-size: 1.8rem;
+  }
+
+  /* On s'assure que le bouton de déconnexion prend toute la largeur ou s'adapte */
+  .dash-header button {
+    width: 100%;
+    justify-content: center;
+  }
+}
