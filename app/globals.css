@@ -1,27 +1,45 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #fff7ee;          /* Linen, légèrement adouci */
+  --surface: #fffdf9;
+  --vanilla: #f3e6bd;     /* Vanilla Custard adouci */
+  --vanilla-soft: #faf1d9;
+  --accent: #f2873f;      /* Tangerine adouci : petits accents seulement */
+  --accent-soft: #fde6d3; /* teinte claire du tangerine, pour les fonds */
+  --rose: #f6e0d9;        /* teinte claire du bordeaux, pour les fonds */
+  --deep: #5a1a1d;        /* Bordeaux : texte et chiffres uniquement */
+  --ink: #2a1814;         /* Coffee Bean adouci */
+  --muted: #6a564f;
+  --line: #eadcc3;
 }
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-body);
 }
+html { overflow-x: clip; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body), system-ui, sans-serif; line-height: 1.6; min-height: 100vh; display: flex; flex-direction: column; overflow-x: clip; }
+h1, h2, h3, .brand { font-family: var(--font-display), system-ui, sans-serif; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 
-/* C'est ce bloc qui gère le mode sombre automatique */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+.nav, .foot, main { width: 100%; max-width: 1120px; margin: 0 auto; }
+main { flex: 1; padding: 0 24px; }
+.nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; }
+.brand { font-size: 1.5rem; font-weight: 800; text-decoration: none; letter-spacing: -0.02em; }
+.nav nav { display: flex; align-items: center; gap: 20px; font-size: 0.95rem; }
+.nav nav a { text-decoration: none; color: var(--muted); }
+.nav nav a:hover { color: var(--ink); }
+.nav .nav-cta { color: var(--ink); border: 1.5px solid var(--ink); padding: 8px 16px; border-radius: 999px; }
+.foot { width: calc(100% - 48px); padding: 24px 0; display: flex; justify-content: space-between; gap: 12px; font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+.btn { display: inline-block; padding: 14px 24px; border-radius: 10px; font-weight: 700; text-decoration: none; transition: transform .15s; }
+.btn:hover { transform: translateY(-2px); }
+.btn-primary { background: var(--ink); color: var(--bg) !important; }
+.btn-accent { background: var(--accent); color: var(--ink) !important; }
+.btn-ghost { border: 1.5px solid var(--ink); }
+
+.bleed { width: 100vw; margin-left: calc(50% - 50vw); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+@media (max-width: 560px) { .nav nav a:not(.nav-cta) { display: none; } }

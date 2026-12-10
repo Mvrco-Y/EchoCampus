@@ -1,0 +1,160 @@
+/* app/ecoles/ecoles.css */
+.ecoles-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+}
+
+.ecoles-header {
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.ecoles-title {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 1rem;
+}
+
+.ecoles-subtitle {
+  font-size: 1.125rem;
+  color: var(--muted);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.ecoles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.school-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.5rem;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s, box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+}
+
+.school-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05);
+  border-color: var(--accent);
+}
+
+.school-card-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.school-logo {
+  font-size: 2rem;
+  background: var(--line);
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.school-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--ink);
+}
+
+.school-score-global {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.score-number {
+  font-size: 3rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.score-label {
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.school-scores-mini {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+  flex-grow: 1;
+}
+
+.mini-score {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  color: var(--muted);
+  padding: 0.5rem;
+  background: var(--bg);
+  border-radius: 8px;
+}
+
+.mini-score strong {
+  color: var(--ink);
+}
+
+.school-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.review-count {
+  color: var(--muted);
+}
+
+.card-link {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* app/ecoles/ecoles.css (à ajouter à la fin) */
+.search-input {
+  margin-top: 2rem;
+  width: 100%;
+  max-width: 500px;
+  padding: 1rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 50px; /* Bords arrondis pour faire moderne */
+  font-size: 1rem;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.no-results {
+  text-align: center;
+  color: var(--muted);
+  grid-column: 1 / -1;
+  padding: 3rem;
+}

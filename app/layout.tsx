@@ -1,45 +1,36 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Instrument_Sans } from "next/font/google";
+import Link from "next/link";
 import "./globals.css";
-import Link from "next/link"; // <-- L'import pour les liens
+import { BRAND } from "@/lib/config";
 
-// La configuration des polices qui manquait
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const display = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-display" });
+const body = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
 
 export const metadata: Metadata = {
-  title: "Challenge Lean Startup",
-  description: "Notre prototype de landing page",
+  title: `${BRAND} · Avis étudiants vérifiés`,
+  description: "Des avis d'étudiants vérifiés pour choisir son école, et des KPI pour aider les écoles à progresser.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
-        
-        {/* Le Header global */}
-        <header className="flex items-center justify-between p-4 border-b">
-          <Link href="/" className="font-bold text-xl">
-            Challenge Lean
-          </Link>
-          <nav className="flex gap-4">
-            <Link href="/about" className="hover:underline">À propos</Link>
-            <Link href="/contact" className="hover:underline">Contact</Link>
+    <html lang="fr" className={`${display.variable} ${body.variable}`}>
+      <body>
+        <header className="nav">
+          <Link href="/" className="brand">{BRAND}</Link>
+          <nav aria-label="Navigation principale">
+            <Link href="/ecoles">Écoles</Link>
+            <Link href="/avis">Donner un avis</Link>
+            <Link href="/dashboard" className="nav-cta">Espace école</Link>
           </nav>
         </header>
-        
-        {/* Le contenu de tes pages s'affichera ici */}
-        <main className="flex-grow">
-          {children}
-        </main>
 
+        <main>{children}</main>
+
+        <footer className="foot">
+          <span>{BRAND}, prototype de démonstration</span>
+          <span>Données fictives</span>
+        </footer>
       </body>
     </html>
   );

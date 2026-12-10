@@ -1,0 +1,150 @@
+/* app/ecoles/[id]/fiche.css */
+.fiche-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+}
+
+.fiche-header {
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.fiche-title-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.fiche-logo {
+  font-size: 3rem;
+}
+
+.fiche-name {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0;
+}
+
+.fiche-global-score {
+  font-size: 1.25rem;
+  color: var(--muted);
+}
+
+.fiche-global-score strong {
+  color: var(--accent);
+}
+
+.fiche-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  margin-bottom: 4rem;
+}
+
+@media (max-width: 768px) {
+  .fiche-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fiche-scores-section h2, .fiche-ai-section h2, .fiche-reviews-section h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 1.5rem;
+}
+
+.score-bar {
+  display: grid;
+  grid-template-columns: 120px 1fr 40px;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.bar-bg {
+  background: var(--line);
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.bar-fill {
+  background: var(--accent);
+  height: 100%;
+  border-radius: 4px;
+}
+
+.score-bar strong {
+  text-align: right;
+  color: var(--ink);
+}
+
+.fiche-ai-section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 2rem;
+  border-radius: 16px;
+}
+
+.ai-summary {
+  line-height: 1.6;
+  color: var(--ink);
+  font-style: italic;
+}
+
+.fiche-reviews-section {
+  margin-top: 2rem;
+}
+
+.review-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 1.5rem;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+}
+
+.review-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.review-date {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.badge-verified {
+  background: #dcfce7;
+  color: #166534;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.review-comment {
+  color: var(--ink);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.no-reviews {
+  color: var(--muted);
+  font-style: italic;
+  padding: 2rem 0;
+}
+
+.fiche-cta {
+  margin-top: 3rem;
+  text-align: center;
+}
