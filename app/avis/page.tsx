@@ -1,158 +1,169 @@
-// app/avis/page.tsx
 "use client";
-
+// app/avis/page.tsx
 import { useState } from 'react';
 import Link from 'next/link';
 import { getCurrentStudent } from '../../lib/data';
-import { questionnaireQuestions } from '../../lib/questions';
+import { questionnaireQuestions as QUESTIONS, type Question } from '../../lib/questions';
 import './avis.css';
 
-export default function EspaceEtudiant() {
+const TONE: Record<Question['category'], number> = { Cours: 0, Accompagnement: 1, Ambiance: 2, 'Employabilité': 3 };
+const OPTIONS = [
+  { value: '1', label: "Pas du tout d'accord", emoji: '😠' },
+  { value: '2', label: "Plutôt pas d'accord", emoji: '🙁' },
+  { value: '3', label: 'Neutre', emoji: '😐' },
+  { value: '4', label: "Plutôt d'accord", emoji: '🙂' },
+  { value: '5', label: "Tout à fait d'accord", emoji: '🤩' },
+];
+const MAX = 500;
+const N = QUESTIONS.length;
+
+export default function Avis() {
   const student = getCurrentStudent();
-  const [showForm, setShowForm] = useState(false);
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  // step : -1 = accueil, 0..N-1 = questions, N = récap, N+1 = merci
+  const [step, setStep] = useState(-1);
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [anon, setAnon] = useState(true);
 
-  const currentQuestion = questionnaireQuestions[currentQuestionIndex];
-  const totalQuestions = questionnaireQuestions.length;
-  const progressPercentage = ((currentQuestionIndex) / totalQuestions) * 100;
+  const q = step >= 0 && step < N ? QUESTIONS[step] : null;
+  const tone = q ? TONE[q.category] : 0;
 
-  const handleAnswer = (value: string) => {
-    setAnswers({ ...answers, [currentQuestion.id]: value });
-    
-    // Petit délai pour laisser l'animation de sélection se faire
-    setTimeout(() => {
-      if (currentQuestionIndex < totalQuestions - 1) {
-        setCurrentQuestionIndex(currentQuestionIndex + 1);
-      } else {
-        setSubmitted(true);
-        setTimeout(() => {
-          setShowForm(false);
-          setSubmitted(false);
-          setCurrentQuestionIndex(0);
-          setAnswers({});
-        }, 4000);
-      }
-    }, 300);
+  const pick = (value: string) => {
+    if (!q) return;
+    setAnswers((a) => ({ ...a, [q.id]: value }));
+    setTimeout(() => setStep((s) => s + 1), 280);
   };
 
-  const handlePrevious = () => {
-    if (currentQuestionIndex > 0) {
-      setCurrentQuestionIndex(currentQuestionIndex - 1);
-    }
+  const recap = (['Cours', 'Accompagnement', 'Ambiance'] as const).map((cat) => {
+    const vals = QUESTIONS.filter((x) => x.category === cat && x.type === 'likert')
+      .map((x) => Number(answers[x.id])).filter(Boolean);
+    return { cat, avg: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0 };
+  });
+  const freeText = QUESTIONS.filter((x) => x.type === 'text').map((x) => answers[x.id]).find(Boolean);
+
+  const submit = () => {
+    // TODO : brancher submitReview() quand il existera dans lib/data.ts
+    setStep(N + 1);
   };
 
   return (
-    <div className="student-container">
-      {/* 1. Profil de l'étudiant */}
-      <div className="student-header">
-        <div className="student-profile">
-          <div className="avatar-large">🎓</div>
-          <div>
-            <h1 className="dash-title">Bonjour, {student.name}</h1>
-            <p className="dash-subtitle">
-              Étudiant(e) à <strong>{student.schoolName}</strong> • <span className="badge-certified">✓ Profil Vérifié</span>
-            </p>
-          </div>
-        </div>
-        <Link href="/ecoles" className="btn-ghost" style={{ border: '1px solid var(--line)', padding: '0.5rem 1rem' }}>
-          Voir l'annuaire
-        </Link>
-      </div>
+    <main className="av-root" data-tone={tone}>
+      <div className="av-wrap">
+        <Link href="/profil" className="av-back">← Mon profil</Link>
 
-      <div className="student-grid">
-        
-        {/* Colonne de gauche : Mon historique */}
-        <div className="student-history">
-          <h2>Mon historique</h2>
-          <div className="history-card">
-            <div className="history-meta">
-              <strong>{student.schoolName}</strong>
-              <span>Novembre 2026</span>
+        {step === -1 && (
+          <section className="av-card av-intro">
+            <div className="av-icon">✨</div>
+            <span className="av-badge">{N} questions · 2 minutes</span>
+            <h1>Ton avis sur {student.schoolName}</h1>
+            <p>Il aide les futurs étudiants à choisir, et ton école à progresser.</p>
+            <label className="av-anon">
+              <input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} />
+              <i />
+              <span>
+                <strong>{anon ? 'Avis anonyme' : 'Avis avec mon prénom'}</strong>
+                <small>{anon ? 'Ton nom ne sera jamais affiché.' : 'Ton prénom apparaîtra sur la fiche.'}</small>
+              </span>
+            </label>
+            <button className="av-btn av-btn-big" onClick={() => setStep(0)}>Commencer →</button>
+          </section>
+        )}
+
+        {q && (
+          <section className="av-card av-q" key={q.id}>
+            <div className="av-progress" aria-label={`Question ${step + 1} sur ${N}`}>
+              {QUESTIONS.map((x, i) => (
+                <span key={x.id} className={i < step ? 'is-done' : i === step ? 'is-now' : ''} />
+              ))}
             </div>
-            <p>"Très bonne première année, les profs sont tops."</p>
-            <div className="history-stars">★★★★★</div>
-          </div>
-        </div>
-
-        {/* Colonne de droite : Le formulaire Premium */}
-        <div className="student-action-area premium-form-area">
-          
-          {!showForm && !submitted && (
-            <div className="cta-box">
-              <div className="premium-icon">✨</div>
-              <h2>Votre avis compte</h2>
-              <p>Participez à l'amélioration de votre école. Un questionnaire rapide et 100% anonyme.</p>
-              <button className="btn-primary premium-btn" onClick={() => setShowForm(true)}>
-                Commencer le questionnaire
-              </button>
+            <div className="av-meta">
+              <span className="av-cat">{q.category}</span>
+              <small>{step + 1} / {N}</small>
             </div>
-          )}
+            <h2>{q.label}</h2>
 
-          {showForm && !submitted && (
-            <div className="premium-questionnaire">
-              {/* Barre de progression animée */}
-              <div className="progress-container">
-                <div className="progress-bar" style={{ width: `${progressPercentage}%` }}></div>
+            {q.type === 'likert' ? (
+              <div className="av-likert">
+                {OPTIONS.map((o) => (
+                  <button
+                    key={o.value} type="button"
+                    className={`av-opt${answers[q.id] === o.value ? ' is-on' : ''}`}
+                    aria-pressed={answers[q.id] === o.value}
+                    onClick={() => pick(o.value)}
+                  >
+                    <span className="av-emoji">{o.emoji}</span>
+                    <b>{o.value}</b>
+                    <span className="av-opt-label">{o.label}</span>
+                  </button>
+                ))}
               </div>
-              <p className="progress-text">Question {currentQuestionIndex + 1} sur {totalQuestions}</p>
-
-              <div className="question-content">
-                <span className="question-category">{currentQuestion.category}</span>
-                <h2 className="premium-question-label">{currentQuestion.label}</h2>
-
-                {currentQuestion.type === 'likert' ? (
-                  <div className="premium-likert-grid">
-                    {[
-                      { value: '1', label: 'Pas du tout d\'accord', emoji: '😠' },
-                      { value: '2', label: 'Plutôt pas d\'accord', emoji: '🙁' },
-                      { value: '3', label: 'Neutre', emoji: '😐' },
-                      { value: '4', label: 'Plutôt d\'accord', emoji: '🙂' },
-                      { value: '5', label: 'Tout à fait d\'accord', emoji: '🤩' }
-                    ].map((option) => (
-                      <button 
-                        key={option.value}
-                        className={`premium-option ${answers[currentQuestion.id] === option.value ? 'selected' : ''}`}
-                        onClick={() => handleAnswer(option.value)}
-                      >
-                        <span className="option-emoji">{option.emoji}</span>
-                        <span className="option-text">{option.label}</span>
-                      </button>
-                    ))}
+            ) : (
+              <div className="av-free">
+                <textarea
+                  rows={6} maxLength={MAX} placeholder="Écris librement, personne ne te jugera…"
+                  value={answers[q.id] ?? ''}
+                  onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
+                />
+                <div className="av-free-foot">
+                  <small>{(answers[q.id] ?? '').length}/{MAX}</small>
+                  <div className="av-row">
+                    <button className="av-btn av-btn-ghost" onClick={() => setStep(N)}>Passer</button>
+                    <button className="av-btn" onClick={() => setStep(N)}>Continuer →</button>
                   </div>
-                ) : (
-                  <div className="premium-text-area">
-                    <textarea 
-                      placeholder="Exprimez-vous librement ici..."
-                      className="premium-textarea"
-                      rows={5}
-                      onChange={(e) => setAnswers({ ...answers, [currentQuestion.id]: e.target.value })}
-                    ></textarea>
-                    <button className="btn-primary premium-btn" onClick={() => handleAnswer(answers[currentQuestion.id] || '')}>
-                      Valider ma réponse
-                    </button>
-                  </div>
-                )}
+                </div>
               </div>
+            )}
 
-              {currentQuestionIndex > 0 && (
-                <button className="btn-back" onClick={handlePrevious}>
-                  ← Question précédente
-                </button>
-              )}
-            </div>
-          )}
+            {step > 0 && <button className="av-prev" onClick={() => setStep(step - 1)}>← Question précédente</button>}
+          </section>
+        )}
 
-          {submitted && (
-            <div className="success-message premium-success">
-              <div className="success-icon">🎉</div>
-              <h2>Merci pour votre contribution !</h2>
-              <p>Vos réponses ont bien été enregistrées. L'IA d'EchoCampus va analyser vos retours pour aider votre école à progresser.</p>
+        {step === N && (
+          <section className="av-card av-recap">
+            <span className="av-badge">Dernière étape</span>
+            <h2>On vérifie ensemble ?</h2>
+            <ul className="av-bars">
+              {recap.map((r, i) => (
+                <li key={r.cat} data-c={i}>
+                  <span>{r.cat}</span>
+                  <div className="av-bar"><b style={{ width: `${(r.avg / 5) * 100}%` }} /></div>
+                  <em>{r.avg ? r.avg.toFixed(1) : '–'}</em>
+                </li>
+              ))}
+            </ul>
+            {freeText && <blockquote>« {freeText} »</blockquote>}
+            <label className="av-anon">
+              <input type="checkbox" checked={anon} onChange={(e) => setAnon(e.target.checked)} />
+              <i />
+              <span><strong>{anon ? 'Avis anonyme' : 'Avis avec mon prénom'}</strong></span>
+            </label>
+            <div className="av-row">
+              <button className="av-btn av-btn-ghost" onClick={() => setStep(N - 1)}>← Modifier</button>
+              <button className="av-btn av-btn-big" onClick={submit}>Envoyer mon avis</button>
             </div>
-          )}
-        </div>
+          </section>
+        )}
+
+        {step === N + 1 && (
+          <section className="av-card av-done">
+            <div className="av-confetti" aria-hidden="true">
+              {Array.from({ length: 28 }).map((_, i) => (
+                <span key={i} style={{
+                  ['--x' as string]: `${(i * 37) % 100}%`,
+                  ['--d' as string]: `${(i % 7) * 0.12}s`,
+                  ['--c' as string]: ['#f2873f', '#9fd0ee', '#a8d5b5', '#cdb6ef', '#f5a79b'][i % 5],
+                } as React.CSSProperties} />
+              ))}
+            </div>
+            <div className="av-icon">🎉</div>
+            <h2>Merci {student.name.split(' ')[0]} !</h2>
+            <p>Ton avis est en cours de modération. Tu pourras le modifier ou le supprimer depuis ton profil.</p>
+            <div className="av-row av-center">
+              <Link href="/profil" className="av-btn">Voir mon profil</Link>
+              <Link href={`/ecoles/${student.schoolId}`} className="av-btn av-btn-ghost">Voir la fiche école</Link>
+            </div>
+          </section>
+        )}
       </div>
-    </div>
+    </main>
   );
 }
