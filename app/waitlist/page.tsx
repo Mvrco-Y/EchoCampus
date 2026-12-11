@@ -6,12 +6,36 @@ import './waitlist.css';
 
 export default function LandingPage() {
   const [email, setEmail] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) {
-      setSubmitted(true);
+    if (!email) return;
+
+    setIsSubmitting(true);
+    setError(null);
+
+    try {
+      const response = await fetch("https://formspree.io/f/xjyrygoz", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      if (response.ok) {
+        setSubmitted(true);
+      } else {
+        setError("Une erreur est survenue. Merci de réessayer.");
+      }
+    } catch (err) {
+      setError("Erreur réseau. Vérifie ta connexion internet.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -38,15 +62,31 @@ export default function LandingPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                disabled={isSubmitting}
               />
-              <button type="submit" className="lp-btn">Je rejoins la bêta</button>
+              <button type="submit" className="lp-btn" disabled={isSubmitting}>
+                {isSubmitting ? "Envoi en cours..." : "Je rejoins la bêta"}
+              </button>
             </form>
           ) : (
             <div className="lp-success">
-              ✓ Merci ! Vous êtes sur la liste. Nous vous recontacterons très vite.
+              ✓ Merci ! Votre adresse a bien été enregistrée. Nous vous recontacterons très vite.
             </div>
           )}
+          
+          {error && <p style={{ color: 'red', marginTop: '1rem', fontSize: '0.9rem' }}>{error}</p>}
+          
           <p className="lp-note">🔒 Aucun spam. Vos données sont protégées.</p>
+          
+          {/* Preuve sociale */}
+          <div className="lp-social-proof">
+            <p>Rejoint par des responsables pédagogiques de :</p>
+            <div className="lp-logos">
+              <span>🏫 Sup'Rennes</span>
+              <span>💻 ISG Tech</span>
+              <span>🎨 EDB</span>
+            </div>
+          </div>
         </div>
         
         {/* Illustration / Image de droite */}
@@ -61,7 +101,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* --- SECTION 2 : LA PROMESSE (Le bloc au milieu de ton dessin) --- */}
+      {/* --- SECTION 2 : LA PROMESSE --- */}
       <section className="lp-promise">
         <h2>Pourquoi EchoCampus ?</h2>
         <p className="lp-promise-text">
@@ -70,7 +110,7 @@ export default function LandingPage() {
         </p>
       </section>
 
-      {/* --- SECTION 3 : LES 3 PILIERS (Le bas de ton dessin) --- */}
+      {/* --- SECTION 3 : LES 3 PILIERS --- */}
       <section className="lp-features">
         <div className="lp-feature-card">
           <div className="lp-feature-icon">🎓</div>
