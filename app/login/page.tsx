@@ -17,9 +17,9 @@ export default function LoginPage() {
     
     setTimeout(() => {
       if (role === 'school') {
-        router.push('/dashboard'); // Si l'école se connecte, elle va sur son dashboard
+        router.push('/dashboard');
       } else {
-        router.push('/avis'); // Si l'étudiant se connecte, il va sur son espace
+        router.push('/avis');
       }
     }, 1000);
   };
@@ -29,7 +29,7 @@ export default function LoginPage() {
       <div className="auth-card">
         
         <div className="auth-header">
-          <h1>Bon retour parmi nous</h1>
+          <h1>Bon retour !</h1>
           <p>Connectez-vous pour accéder à votre espace.</p>
         </div>
 
@@ -51,7 +51,6 @@ export default function LoginPage() {
           </button>
         </div>
 
-        {/* Formulaire de CONNEXION uniquement */}
         <form className="auth-form" onSubmit={handleSubmit}>
           <div className="form-group">
             <label>Adresse email</label>
@@ -85,7 +84,6 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {/* Redirection claire vers l'inscription */}
         <div className="auth-toggle">
           Pas encore de compte ?
           {role === 'school' ? (

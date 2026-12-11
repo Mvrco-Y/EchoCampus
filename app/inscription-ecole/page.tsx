@@ -3,7 +3,6 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import './inscription.css';
 
 export default function InscriptionEcole() {
@@ -15,7 +14,6 @@ export default function InscriptionEcole() {
   const prevStep = () => setStep(step - 1);
 
   const handleFinish = () => {
-    // Simulation de la création du compte et du paiement
     setTimeout(() => {
       router.push('/dashboard');
     }, 1500);
@@ -25,14 +23,12 @@ export default function InscriptionEcole() {
     <div className="onboarding-container">
       <div className="onboarding-card">
         
-        {/* Barre de progression */}
         <div className="onboarding-progress">
           <div className={`step ${step >= 1 ? 'active' : ''}`}>1. Établissement</div>
           <div className={`step ${step >= 2 ? 'active' : ''}`}>2. Offre</div>
           <div className={`step ${step >= 3 ? 'active' : ''}`}>3. Paiement</div>
         </div>
 
-        {/* ÉTAPE 1 : Informations École */}
         {step === 1 && (
           <div className="onboarding-step">
             <h2>Bienvenue sur EchoCampus Pro</h2>
@@ -55,7 +51,6 @@ export default function InscriptionEcole() {
           </div>
         )}
 
-        {/* ÉTAPE 2 : Choix de l'offre */}
         {step === 2 && (
           <div className="onboarding-step">
             <h2>Choisissez votre formule</h2>
@@ -66,7 +61,7 @@ export default function InscriptionEcole() {
                 onClick={() => setSelectedPlan('standard')}
               >
                 <h3>Standard</h3>
-                <p className="price">2 000€ / an</p>
+                <p className="price">2 000€ <span>/ an</span></p>
                 <ul>
                   <li>✓ Dashboard KPI basique</li>
                   <li>✓ Suivi par formation</li>
@@ -78,7 +73,7 @@ export default function InscriptionEcole() {
               >
                 <div className="badge">Recommandé</div>
                 <h3>Pro</h3>
-                <p className="price">2 700€ / an</p>
+                <p className="price">2 700€ <span>/ an</span></p>
                 <ul>
                   <li>✓ Alertes IA en temps réel</li>
                   <li>✓ Jam d'avis sur campus</li>
@@ -99,7 +94,6 @@ export default function InscriptionEcole() {
           </div>
         )}
 
-        {/* ÉTAPE 3 : Paiement simulé */}
         {step === 3 && (
           <div className="onboarding-step">
             <h2>Finaliser l'abonnement</h2>
@@ -125,7 +119,7 @@ export default function InscriptionEcole() {
                   <input type="text" placeholder="123" required />
                 </div>
               </div>
-              <button type="submit" className="btn-primary onboarding-btn" style={{ background: 'var(--accent)' }}>
+              <button type="submit" className="btn-primary onboarding-btn" style={{ background: 'var(--f-accent)' }}>
                 Payer et accéder au Dashboard
               </button>
             </form>
