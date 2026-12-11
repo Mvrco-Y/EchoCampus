@@ -8,7 +8,6 @@ import './login.css';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [isLogin, setIsLogin] = useState(true); // true = Connexion, false = Inscription
   const [role, setRole] = useState<'student' | 'school'>('student');
   const [isLoading, setIsLoading] = useState(false);
 
@@ -16,12 +15,11 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
     
-    // Simulation d'un délai réseau
     setTimeout(() => {
       if (role === 'school') {
-        router.push('/dashboard');
+        router.push('/dashboard'); // Si l'école se connecte, elle va sur son dashboard
       } else {
-        router.push('/avis');
+        router.push('/avis'); // Si l'étudiant se connecte, il va sur son espace
       }
     }, 1000);
   };
@@ -30,12 +28,9 @@ export default function LoginPage() {
     <div className="auth-container">
       <div className="auth-card">
         
-        {/* En-tête avec bascule Connexion/Inscription */}
         <div className="auth-header">
-          <h1>{isLogin ? "Bon retour parmi nous" : "Créer un compte"}</h1>
-          <p>
-            {isLogin ? "Connectez-vous pour accéder à votre espace." : "Rejoignez la plateforme EchoCampus."}
-          </p>
+          <h1>Bon retour parmi nous</h1>
+          <p>Connectez-vous pour accéder à votre espace.</p>
         </div>
 
         {/* Sélecteur de rôle */}
@@ -56,21 +51,8 @@ export default function LoginPage() {
           </button>
         </div>
 
-        {/* Formulaire */}
+        {/* Formulaire de CONNEXION uniquement */}
         <form className="auth-form" onSubmit={handleSubmit}>
-          
-          {!isLogin && (
-            <div className="form-group">
-              <label>{role === 'school' ? "Nom de l'établissement" : "Nom complet"}</label>
-              <input 
-                type="text" 
-                placeholder={role === 'school' ? "Ex: Sup'Rennes Business School" : "Ex: Marie Dupont"} 
-                required 
-                className="auth-input"
-              />
-            </div>
-          )}
-
           <div className="form-group">
             <label>Adresse email</label>
             <input 
@@ -91,30 +73,34 @@ export default function LoginPage() {
             />
           </div>
 
-          {isLogin && (
-            <div className="form-options">
-              <label className="remember-me">
-                <input type="checkbox" /> Se souvenir de moi
-              </label>
-              <a href="#" className="forgot-password">Mot de passe oublié ?</a>
-            </div>
-          )}
+          <div className="form-options">
+            <label className="remember-me">
+              <input type="checkbox" /> Se souvenir de moi
+            </label>
+            <a href="#" className="forgot-password">Mot de passe oublié ?</a>
+          </div>
 
           <button type="submit" className="auth-submit" disabled={isLoading}>
-            {isLoading ? "Chargement..." : (isLogin ? "Se connecter" : "S'inscrire")}
+            {isLoading ? "Connexion..." : "Se connecter"}
           </button>
         </form>
 
-        {/* Bascule Connexion / Inscription */}
+        {/* Redirection claire vers l'inscription */}
         <div className="auth-toggle">
-          {isLogin ? "Pas encore de compte ?" : "Déjà un compte ?"}
-          <button onClick={() => setIsLogin(!isLogin)} className="toggle-btn">
-            {isLogin ? "S'inscrire" : "Se connecter"}
-          </button>
+          Pas encore de compte ?
+          {role === 'school' ? (
+            <Link href="/inscription-ecole" className="toggle-btn">
+              Inscrire mon école
+            </Link>
+          ) : (
+            <Link href="/avis" className="toggle-btn">
+              Créer mon compte étudiant
+            </Link>
+          )}
         </div>
 
         <div className="auth-demo-hint">
-          💡 <strong>Mode Démo :</strong> Entrez n'importe quel email/mot de passe pour tester le parcours.
+          💡 <strong>Mode Démo :</strong> Entrez n'importe quel email/mot de passe pour vous connecter.
         </div>
 
       </div>

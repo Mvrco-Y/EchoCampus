@@ -67,6 +67,9 @@ export default function Dashboard() {
             <option key={prog.id} value={prog.id}>{prog.name}</option>
           ))}
         </select>
+        <Link href="/dashboard/jam" className="btn-primary" style={{ padding: '0.5rem 1rem', fontSize: '0.9rem', whiteSpace: 'nowrap' }}>
+          Lancer un Jam d'avis
+        </Link>
       </div>
 
       {/* 4. Les Graphiques */}
