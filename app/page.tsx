@@ -1,17 +1,13 @@
 "use client";
-import Link from "next/link";
+
+import Link from "next/link"; // <-- Vérifie que Link est importé
 import { useEffect, useRef, useState } from "react";
 import "./home.css";
 import { BRAND } from "@/lib/config";
+import { getSchools } from "@/lib/data";
+import { School } from "@/lib/types";
 
 const fr = (n: number, d = 0) => n.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
-
-// Données de démo : à remplacer par getSchools() / getReviews() quand lib/data.ts existera
-const schools = [
-  { name: "École de Design de Bretagne", n: 45, g: 4.8, s: [["Cours", 4.9], ["Accompagnement", 4.7], ["Ambiance", 4.8], ["Employabilité", 4.8]], ai: "Retours unanimes sur la qualité des cours et le soutien aux projets." },
-  { name: "Sup'Rennes Business School", n: 124, g: 4.2, s: [["Cours", 4.5], ["Accompagnement", 3.8], ["Ambiance", 4.0], ["Employabilité", 4.5]], ai: "Excellents cours et employabilité. Vigilance : le suivi en stage." },
-  { name: "ISG Tech", n: 89, g: 3.5, s: [["Cours", 3.2], ["Accompagnement", 3.8], ["Ambiance", 4.5], ["Employabilité", 2.5]], ai: "Très bonne ambiance. Inquiétude sur les débouchés et le réseau alumni." },
-] as { name: string; n: number; g: number; s: [string, number][]; ai: string }[];
 
 const reviews = [
   ["Les cours sont passionnants et les profs vraiment disponibles. Seul regret : l'aide à la recherche de stage.", "Marie L.", "Sup'Rennes", "Cours 5/5"],
@@ -71,35 +67,59 @@ function Icon({ d, size = 28 }: { d: string; size?: number }) {
   return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 }
 
-/* Pile de cartes : la carte du dessus part derrière, la suivante monte */
-function Deck() {
+// On passe "schools" en prop au Deck
+function Deck({ schools }: { schools: School[] }) {
   const [i, setI] = useState(0);
   const [pause, setPause] = useState(false);
   const go = (d: number) => setI((v) => (v + d + schools.length) % schools.length);
-  useEffect(() => { if (pause) return; const t = setInterval(() => go(1), 5000); return () => clearInterval(t); }, [pause]);
+  useEffect(() => { if (pause) return; const t = setInterval(() => go(1), 5000); return () => clearInterval(t); }, [pause, schools.length]);
+  
+  if (schools.length === 0) return <p style={{ padding: '2rem', textAlign: 'center', color: 'var(--muted)' }}>Aucune école trouvée.</p>;
+
   return (
     <div className="hm-deck" onMouseEnter={() => setPause(true)} onMouseLeave={() => setPause(false)}>
       <div className="hm-stack">
         {schools.map((s, k) => {
           const o = (k - i + schools.length) % schools.length;
+          const isTopCard = o === 0;
+
           return (
-            <article className="hm-card" data-o={o} key={s.name} aria-hidden={o !== 0}>
+            // LA CARTE EST ENVELOPPÉE DANS UN LINK
+            <Link 
+              href={`/ecoles/${s.id}`} 
+              key={s.id} 
+              className="hm-card" 
+              data-o={o} 
+              aria-hidden={!isTopCard}
+              style={{ textDecoration: 'none', color: 'inherit', pointerEvents: isTopCard ? 'auto' : 'none' }}
+            >
               <div className="hm-ci">
-                <div className="hm-ch"><div><p className="hm-name">{s.name}</p><p className="hm-muted">{s.n} avis vérifiés</p></div><span className="hm-stamp">Certifié</span></div>
-                <p className="hm-score"><b>{fr(s.g, 1)}</b> / 5</p>
+                <div className="hm-ch">
+                  <div>
+                    <p className="hm-name">{s.name}</p>
+                    <p className="hm-muted">{s.reviewCount} avis vérifiés</p>
+                  </div>
+                  <span className="hm-stamp">Certifié</span>
+                </div>
+                <p className="hm-score"><b>{fr(s.globalScore, 1)}</b> / 5</p>
                 <ul className="hm-bars">
-                  {s.s.map(([n, v]) => (<li key={n}><span>{n}</span><span className="hm-track"><span style={{ width: o === 0 ? `${(v / 5) * 100}%` : 0 }} /></span><strong>{fr(v, 1)}</strong></li>))}
+                  <li><span>Cours</span><span className="hm-track"><span style={{ width: isTopCard ? `${(s.scores.courses / 5) * 100}%` : 0 }} /></span><strong>{fr(s.scores.courses, 1)}</strong></li>
+                  <li><span>Accompagnement</span><span className="hm-track"><span style={{ width: isTopCard ? `${(s.scores.support / 5) * 100}%` : 0 }} /></span><strong>{fr(s.scores.support, 1)}</strong></li>
+                  <li><span>Ambiance</span><span className="hm-track"><span style={{ width: isTopCard ? `${(s.scores.atmosphere / 5) * 100}%` : 0 }} /></span><strong>{fr(s.scores.atmosphere, 1)}</strong></li>
+                  <li><span>Employabilité</span><span className="hm-track"><span style={{ width: isTopCard ? `${(s.scores.employability / 5) * 100}%` : 0 }} /></span><strong>{fr(s.scores.employability, 1)}</strong></li>
                 </ul>
-                <p className="hm-ai">Synthèse IA : {s.ai}</p>
+                <p className="hm-ai">Synthèse IA : {s.aiSummary}</p>
               </div>
-            </article>
+            </Link>
           );
         })}
       </div>
+      
+      {/* Les contrôles (flèches) restent en dehors du Link pour ne pas déclencher la navigation */}
       <div className="hm-ctrl">
-        <button onClick={() => go(-1)} aria-label="École précédente">←</button>
-        <div className="hm-dots">{schools.map((s, k) => <i key={s.name} className={k === i ? "on" : ""} />)}</div>
-        <button onClick={() => go(1)} aria-label="École suivante">→</button>
+        <button onClick={(e) => { e.preventDefault(); go(-1); }} aria-label="École précédente">←</button>
+        <div className="hm-dots">{schools.map((s, k) => <i key={s.id} className={k === i ? "on" : ""} />)}</div>
+        <button onClick={(e) => { e.preventDefault(); go(1); }} aria-label="École suivante">→</button>
       </div>
     </div>
   );
@@ -112,6 +132,13 @@ export default function Home() {
   const slide = (d: number) => rail.current?.scrollBy({ left: d * 360, behavior: "smooth" });
   const to = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
+  const allSchools = getSchools();
+  const [searchTerm, setSearchTerm] = useState("");
+  
+  const filteredSchools = allSchools.filter(s => 
+    s.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
   return (
     <div className="hm-page">
       {/* HERO */}
@@ -120,10 +147,17 @@ export default function Home() {
           <p className="hm-pill hm-rise"><i /> Avis 100 % vérifiés</p>
           <h1 className="hm-rise" style={{ ["--d" as string]: ".1s" }}>Trouve l'école où tu vas vraiment réussir.</h1>
           <p className="hm-lead hm-rise" style={{ ["--d" as string]: ".2s" }}>Des scores et des avis d'étudiants vérifiés sur les cours, l'accompagnement, l'ambiance et l'employabilité.</p>
-          <form className="hm-search hm-rise" style={{ ["--d" as string]: ".3s" }} action="/ecoles" method="get" role="search">
-            <input name="q" placeholder="Nom d'école, ville, formation…" aria-label="Rechercher une école" />
-            <button type="submit">Rechercher</button>
-          </form>
+          
+          <div className="hm-search hm-rise" style={{ ["--d" as string]: ".3s", display: 'flex', gap: '0.5rem' }}>
+            <input 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              placeholder="Nom d'école, ville, formation…" 
+              aria-label="Rechercher une école" 
+              style={{ flex: 1, padding: '1rem', borderRadius: '8px', border: '1px solid var(--line)' }}
+            />
+          </div>
+
           <div className="hm-chips hm-rise" style={{ ["--d" as string]: ".4s" }}>
             {["Commerce", "Design", "Informatique", "Ingénieur"].map((t) => <Link key={t} href={`/ecoles?type=${t.toLowerCase()}`}>{t}</Link>)}
           </div>
@@ -134,13 +168,14 @@ export default function Home() {
           <svg className="hm-fl f2" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l22 8v16c0 14-9 24-22 28C19 54 10 44 10 30V14z" fill="#f3e6bd" stroke="#2a1814" strokeWidth="2.5" strokeLinejoin="round" /><path d="M22 32l7 7 13-14" fill="none" stroke="#2a1814" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
           <svg className="hm-fl f3" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l7.5 16 17.5 2.2-12.9 12 3.4 17.3L32 44.5 16.5 53.5l3.4-17.3L7 24.2 24.5 22 32 6z" fill="#f2873f" stroke="#2a1814" strokeWidth="2.5" strokeLinejoin="round" /></svg>
           <svg className="hm-fl f4" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 10h48a4 4 0 014 4v26a4 4 0 01-4 4H28l-12 10V44H8a4 4 0 01-4-4V14a4 4 0 014-4z" fill="#f6e0d9" stroke="#2a1814" strokeWidth="2.5" strokeLinejoin="round" /><path d="M16 22h32M16 31h20" stroke="#2a1814" strokeWidth="3" strokeLinecap="round" /></svg>
-          <Deck />
+          
+          <Deck schools={filteredSchools} />
         </div>
 
         <button className="hm-more" onClick={() => to("chiffres")}>Découvrir <span aria-hidden="true"><Icon d="M6 9l6 6 6-6" size={20} /></span></button>
       </section>
 
-      {/* CHIFFRES */}
+      {/* LE RESTE DU CODE RESTE IDENTIQUE */}
       <section className="hm-stats" id="chiffres">
         <div className="hm-wrap" ref={statRef}>
           <h2>La transparence devient un critère de choix.</h2>
@@ -153,7 +188,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* AVIS EN CARROUSEL */}
       <section className="hm-section">
         <div className="hm-wrap hm-head">
           <div><h2>Ce que disent les étudiants.</h2><p className="hm-muted">Exemples d'avis fictifs, pour montrer à quoi ressemblera la plateforme.</p></div>
@@ -173,7 +207,6 @@ export default function Home() {
         </ul>
       </section>
 
-      {/* COMMENT ÇA MARCHE */}
       <section className="hm-wrap hm-section">
         <h2>Comment ça marche.</h2>
         <ol className={`hm-steps ${stepSeen ? "in" : ""}`} ref={stepRef}>
@@ -183,7 +216,6 @@ export default function Home() {
         </ol>
       </section>
 
-      {/* DEUX PORTES + TARIFS */}
       <section className="hm-wrap hm-doors">
         <article style={{ background: "var(--accent-soft)" }}>
           <h3>Étudiant ou futur étudiant</h3>
@@ -198,7 +230,6 @@ export default function Home() {
         </article>
       </section>
 
-      {/* FOOTER */}
       <footer className="hm-foot">
         <div className="hm-wrap hm-cols">
           <div>
