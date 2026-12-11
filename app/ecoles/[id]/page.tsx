@@ -3,9 +3,14 @@ import Link from 'next/link';
 import { getSchool } from '../../../lib/data';
 import './fiche.css';
 
-export default function FicheEcole({ params }: { params: { id: string } }) {
-  // On récupère l'école grâce à son ID directement (sans await)
-  const school = getSchool(params.id);
+// Le composant est asynchrone pour attendre les paramètres (règle Next.js 15+)
+export default async function FicheEcole({ params }: { params: Promise<{ id: string }> }) {
+  
+  // On attend (await) que les paramètres soient résolus
+  const resolvedParams = await params;
+  
+  // On récupère l'école grâce à son ID
+  const school = getSchool(resolvedParams.id);
 
   // Si l'école n'existe pas, on affiche un message d'erreur
   if (!school) {
