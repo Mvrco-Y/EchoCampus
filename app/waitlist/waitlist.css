@@ -1,0 +1,262 @@
+/* app/waitlist/waitlist.css */
+
+/* On enlève le header et le footer de cette page spécifique */
+body {
+  background-color: #fafaf9;
+}
+
+.lp-wrapper {
+  font-family: var(--font-body);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+/* --- SECTION 1 : HERO --- */
+.lp-hero {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 4rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 6rem 2rem;
+  align-items: center;
+  min-height: 90vh;
+}
+
+@media (max-width: 900px) {
+  .lp-hero {
+    grid-template-columns: 1fr;
+    padding: 4rem 1.5rem;
+    text-align: center;
+  }
+}
+
+.lp-badge {
+  display: inline-block;
+  background: rgba(234, 88, 12, 0.1);
+  color: var(--accent);
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 1.5rem;
+}
+
+.lp-title {
+  font-family: var(--font-display);
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+@media (max-width: 900px) {
+  .lp-title { font-size: 2.5rem; }
+}
+
+.lp-subtitle {
+  font-size: 1.25rem;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 3rem;
+  max-width: 500px;
+}
+
+@media (max-width: 900px) {
+  .lp-subtitle { margin: 0 auto 3rem auto; }
+}
+
+.lp-form {
+  display: flex;
+  gap: 1rem;
+  max-width: 500px;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 600px) {
+  .lp-form {
+    flex-direction: column;
+    margin: 0 auto 1rem auto;
+  }
+}
+
+.lp-input {
+  flex: 1;
+  padding: 1rem 1.5rem;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  font-size: 1rem;
+  background: white;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.lp-input:focus {
+  border-color: var(--accent);
+}
+
+.lp-btn {
+  background: var(--accent);
+  color: white;
+  padding: 1rem 2rem;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 1rem;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.lp-btn:hover {
+  background: #c2410c;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.3);
+}
+
+.lp-note {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.lp-success {
+  background: #dcfce7;
+  color: #166534;
+  padding: 1rem;
+  border-radius: 12px;
+  font-weight: 600;
+  max-width: 500px;
+}
+
+/* Visuel à droite (Mockup) */
+.lp-hero-visual {
+  display: flex;
+  justify-content: center;
+}
+
+.lp-mockup {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: 2rem;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.08);
+  transform: rotate(2deg);
+  transition: transform 0.3s;
+}
+
+.lp-mockup:hover {
+  transform: rotate(0deg) translateY(-10px);
+}
+
+.lp-mockup-header {
+  font-weight: 800;
+  margin-bottom: 2rem;
+  color: var(--ink);
+}
+
+.lp-mockup-bar {
+  height: 12px;
+  background: var(--bg);
+  border-radius: 6px;
+  margin-bottom: 1rem;
+}
+
+.lp-mockup-highlight {
+  margin-top: 2rem;
+  background: #fffbeb;
+  color: #92400e;
+  padding: 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: 1px solid #fcd34d;
+}
+
+/* --- SECTION 2 : PROMESSE --- */
+.lp-promise {
+  background: var(--ink);
+  color: white;
+  padding: 6rem 2rem;
+  text-align: center;
+}
+
+.lp-promise h2 {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.lp-promise-text {
+  font-size: 1.25rem;
+  max-width: 700px;
+  margin: 0 auto;
+  line-height: 1.6;
+  color: #d1d5db;
+}
+
+/* --- SECTION 3 : 3 PILIERS --- */
+.lp-features {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 6rem 2rem;
+}
+
+@media (max-width: 900px) {
+  .lp-features {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lp-feature-card {
+  background: white;
+  padding: 3rem 2rem;
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  text-align: center;
+  transition: transform 0.2s;
+}
+
+.lp-feature-card:hover {
+  transform: translateY(-5px);
+}
+
+.lp-feature-icon {
+  font-size: 3rem;
+  margin-bottom: 1.5rem;
+}
+
+.lp-feature-card h3 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.lp-feature-card p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* --- SECTION 4 : CTA FINAL --- */
+.lp-final-cta {
+  text-align: center;
+  padding: 6rem 2rem;
+  background: var(--bg);
+}
+
+.lp-final-cta h2 {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  margin-bottom: 2rem;
+}
+
+@media (max-width: 768px) {
+  .lp-final-cta h2 { font-size: 2rem; }
+}

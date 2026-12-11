@@ -2,6 +2,7 @@
 import { School } from './types';
 
 export const mockSchools: School[] = [
+  // lib/mockData.ts (extrait)
   {
     id: "sup-rennes",
     name: "Sup'Rennes Business School",
@@ -11,32 +12,15 @@ export const mockSchools: School[] = [
     scores: { courses: 4.5, support: 3.8, atmosphere: 4.0, employability: 4.5 },
     aiSummary: "Les étudiants saluent l'excellence des cours et l'employabilité, mais notent un manque de suivi individuel en milieu d'année. Thème récurrent : 'manque de suivi en stage'.",
     reviewCount: 124,
-    recentReviews: [
-      {
-        id: "r1",
-        author: "Marie L.",
-        date: "2026-12-01",
-        verified: true,
-        scores: { courses: 5, support: 3, atmosphere: 4, employability: 5 },
-        comment: "Les cours sont passionnants et les profs sont disponibles. Dommage que l'accompagnement pour trouver un stage ne soit pas plus poussé.",
-      },
-      {
-        id: "r2",
-        author: "Thomas D.",
-        date: "2026-11-28",
-        verified: true,
-        scores: { courses: 4, support: 4, atmosphere: 4, employability: 4 },
-        comment: "Bonne école dans l'ensemble, l'ambiance est super. Le réseau alumni commence à bien fonctionner.",
-      },
-      {
-        id: "r5",
-        author: "Julie M.",
-        date: "2026-11-15",
-        verified: true,
-        scores: { courses: 5, support: 4, atmosphere: 4, employability: 5 },
-        comment: "Très satisfaite de ma première année. Les intervenants sont de vrais professionnels du secteur.",
-      }
-    ],
+    recentReviews: [ /* ... garde tes avis existants ... */ ],
+    
+    // --- NOUVEAU POUR LE PREMIUM ---
+    programs: [
+      { id: "b3-marketing", name: "Bachelor 3 Marketing", score: 3.8, reviews: 45, trend: "down" },
+      { id: "b3-rh", name: "Bachelor 3 RH", score: 4.5, reviews: 32, trend: "up" },
+      { id: "m1-management", name: "Master 1 Management", score: 4.1, reviews: 28, trend: "stable" },
+      { id: "m2-finance", name: "Master 2 Finance", score: 4.8, reviews: 19, trend: "up" }
+    ]
   },
   {
     id: "isg-tech",

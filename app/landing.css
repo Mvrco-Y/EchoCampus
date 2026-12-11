@@ -95,3 +95,52 @@
   .rise, .sc-card, .sc-fill, .ticker-row { animation: none; }
   .ticker { overflow-x: auto; }
 }
+/* app/landing.css (à ajouter à la fin) */
+
+.home-pricing-cards {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.home-price-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 1.5rem 3rem;
+  border-radius: 12px;
+  text-align: center;
+  min-width: 180px;
+  transition: transform 0.2s;
+}
+
+.home-price-card:hover {
+  transform: translateY(-5px);
+}
+
+.home-price-card.highlight {
+  border-color: var(--accent);
+  background: rgba(234, 88, 12, 0.05);
+  box-shadow: 0 10px 20px rgba(234, 88, 12, 0.1);
+}
+
+.home-price-card h3 {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.home-price-card .price {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0;
+}
+
+.home-price-card .price span {
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-weight: 500;
+}

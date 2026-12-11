@@ -224,3 +224,140 @@
     justify-content: center;
   }
 }
+
+/* app/dashboard/dashboard.css (à ajouter à la fin) */
+
+.dash-filters {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  background: var(--surface);
+  padding: 1rem 1.5rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.dash-filters label {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+.program-select {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  outline: none;
+}
+
+.program-select:focus {
+  border-color: var(--accent);
+}
+
+/* Tableau des formations */
+.dash-programs-section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 2rem;
+  margin-bottom: 3rem;
+}
+
+.dash-programs-section h2 {
+  font-size: 1.5rem;
+  color: var(--ink);
+  margin-bottom: 1.5rem;
+}
+
+.programs-table {
+  display: flex;
+  flex-direction: column;
+}
+
+.table-header, .table-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  padding: 1rem;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.table-header {
+  font-weight: 700;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.table-row:last-child {
+  border-bottom: none;
+}
+
+.table-row:hover {
+  background: var(--bg);
+  border-radius: 8px;
+}
+
+.prog-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.prog-reviews {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.prog-score {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.prog-trend {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  display: inline-block;
+  width: fit-content;
+}
+
+.prog-trend.up {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.prog-trend.down {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.prog-trend.stable {
+  background: var(--line);
+  color: var(--muted);
+}
+
+/* Responsive pour le tableau */
+@media (max-width: 768px) {
+  .table-header {
+    display: none; /* On cache l'en-tête sur mobile */
+  }
+  
+  .table-row {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+    padding: 1rem 0;
+  }
+  
+  .prog-name {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+}

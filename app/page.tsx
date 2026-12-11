@@ -1,3 +1,4 @@
+// app/page.tsx
 import Link from "next/link";
 import "./landing.css";
 import { BRAND } from "@/lib/config";
@@ -90,6 +91,34 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      {/* --- NOUVEAU : APERÇU DES TARIFS --- */}
+      <section className="section">
+        <h2>Prêt à passer au niveau supérieur ?</h2>
+        <p style={{ textAlign: 'center', color: 'var(--muted)', marginBottom: '3rem' }}>
+          Des offres simples pour les écoles qui veulent prouver leur qualité.
+        </p>
+        <div className="home-pricing-cards">
+          <div className="home-price-card">
+            <h3>Découverte</h3>
+            <p className="price">0€</p>
+          </div>
+          <div className="home-price-card">
+            <h3>Standard</h3>
+            <p className="price">2 000€<span>/an</span></p>
+          </div>
+          <div className="home-price-card highlight">
+            <h3>Pro</h3>
+            <p className="price">2 700€<span>/an</span></p>
+          </div>
+        </div>
+        <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+          <Link href="/tarifs" className="btn btn-accent">
+            Voir le détail des offres
+          </Link>
+        </div>
+      </section>
+      {/* --- FIN DE L'APERÇU --- */}
 
       <section className="final bleed">
         <h2>Un diplôme plus crédible profite à tous les diplômés.</h2>

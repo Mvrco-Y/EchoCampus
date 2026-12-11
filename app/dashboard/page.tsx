@@ -1,6 +1,7 @@
 // app/dashboard/page.tsx
 "use client";
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { getSchool } from '../../lib/data';
@@ -8,12 +9,18 @@ import './dashboard.css';
 
 export default function Dashboard() {
   const router = useRouter();
-  const school = getSchool("sup-rennes"); // On simule l'école connectée
+  const school = getSchool("sup-rennes");
+  const [selectedProgram, setSelectedProgram] = useState("all");
 
   if (!school) return <div style={{ padding: '2rem' }}>Erreur de chargement.</div>;
 
-  // Calcul du pourcentage pour le graphique en anneau de la note globale
   const globalPercentage = (school.globalScore / 5) * 100;
+  
+  // Simulation du filtrage des avis par formation
+  // (Pour l'instant on ne filtre pas vraiment les avis, on change juste l'affichage des stats)
+  const currentScore = selectedProgram === "all" 
+    ? school.globalScore 
+    : school.programs?.find(p => p.id === selectedProgram)?.score || school.globalScore;
 
   return (
     <div className="dash-container">
@@ -25,7 +32,7 @@ export default function Dashboard() {
           <div>
             <h1 className="dash-title">{school.name}</h1>
             <p className="dash-subtitle">
-              Espace École • <span className="badge-certified">✓ Certifié Véra</span>
+              Espace École Pro • <span className="badge-certified">✓ Partenaire Certifié</span>
             </p>
           </div>
         </div>
@@ -42,31 +49,48 @@ export default function Dashboard() {
       <div className="dash-alert">
         <div className="alert-icon">⚠️</div>
         <div className="alert-content">
-          <strong>Alerte de l'IA :</strong> Baisse de satisfaction sur l'accompagnement (-0.4 pts ce mois-ci). 
-          Thème récurrent : "Manque de suivi en stage".
+          <strong>Alerte de l'IA :</strong> Baisse de satisfaction sur le <strong>Bachelor 3 Marketing</strong> (-0.4 pts). 
+          Thème détecté dans les verbatims : "Manque de suivi en stage".
         </div>
       </div>
 
-      {/* 3. Les Graphiques (Nouveau !) */}
+      {/* 3. Filtre par formation (Nouveau) */}
+      <div className="dash-filters">
+        <label>Analyser les données pour :</label>
+        <select 
+          className="program-select"
+          value={selectedProgram}
+          onChange={(e) => setSelectedProgram(e.target.value)}
+        >
+          <option value="all">Toutes les formations (Vue globale)</option>
+          {school.programs?.map(prog => (
+            <option key={prog.id} value={prog.id}>{prog.name}</option>
+          ))}
+        </select>
+      </div>
+
+      {/* 4. Les Graphiques */}
       <div className="dash-charts-grid">
         
-        {/* Graphique en Anneau (Note globale) */}
+        {/* Graphique en Anneau (Note globale ou de la formation) */}
         <div className="chart-card">
-          <h3>Note globale</h3>
+          <h3>Score de satisfaction</h3>
           <div className="donut-chart" style={{ 
-            background: `conic-gradient(var(--accent) ${globalPercentage}%, var(--line) ${globalPercentage}%)` 
+            background: `conic-gradient(var(--accent) ${(currentScore / 5) * 100}%, var(--line) ${(currentScore / 5) * 100}%)` 
           }}>
             <div className="donut-inner">
-              <span className="donut-value">{school.globalScore}</span>
+              <span className="donut-value">{currentScore}</span>
               <span className="donut-max">/5</span>
             </div>
           </div>
-          <p className="chart-desc">Sur {school.reviewCount} avis vérifiés</p>
+          <p className="chart-desc">
+            {selectedProgram === "all" ? `Sur ${school.reviewCount} avis vérifiés` : `Basé sur les avis de cette formation`}
+          </p>
         </div>
 
-        {/* Graphique en Barres (4 critères) */}
+        {/* Graphique en Barres (4 critères de base) */}
         <div className="chart-card bars-card">
-          <h3>Détail par critère</h3>
+          <h3>Détail par critère global</h3>
           <div className="bar-chart-container">
             <div className="bar-group">
               <div className="bar-bg-vert"><div className="bar-fill-vert" style={{ height: `${(school.scores.courses / 5) * 100}%` }}></div></div>
@@ -90,33 +114,37 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
-
       </div>
 
-      {/* 4. Synthèse IA et Avis */}
-      <div className="dash-ai-summary">
-        <h2>🤖 Synthèse globale de l'IA</h2>
-        <p>{school.aiSummary}</p>
-      </div>
-
-      <div className="dash-recent-reviews">
-        <h2>Derniers avis vérifiés reçus</h2>
-        <div className="dash-review-list">
-          {school.recentReviews.map((review) => (
-            <div key={review.id} className="dash-review-item">
-              <div className="dash-review-meta">
-                <strong>{review.author}</strong>
-                <span>{review.date}</span>
-              </div>
-              <p>"{review.comment}"</p>
+      {/* 5. NOUVEAU : Tableau des formations */}
+      <div className="dash-programs-section">
+        <h2>Performance par formation</h2>
+        <div className="programs-table">
+          <div className="table-header">
+            <span>Formation</span>
+            <span>Avis</span>
+            <span>Score</span>
+            <span>Tendance</span>
+          </div>
+          {school.programs?.map(prog => (
+            <div key={prog.id} className="table-row">
+              <span className="prog-name">{prog.name}</span>
+              <span className="prog-reviews">{prog.reviews} avis</span>
+              <span className="prog-score">{prog.score}/5</span>
+              <span className={`prog-trend ${prog.trend}`}>
+                {prog.trend === 'up' ? '↑ En hausse' : prog.trend === 'down' ? '↓ En baisse' : '= Stable'}
+              </span>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="dash-footer">
-        <Link href={`/ecoles/${school.id}`} className="btn-ghost">Voir ma fiche publique</Link>
+      {/* 6. Synthèse IA */}
+      <div className="dash-ai-summary">
+        <h2>🤖 Recommandations de l'IA</h2>
+        <p>{school.aiSummary}</p>
       </div>
+
     </div>
   );
 }
