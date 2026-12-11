@@ -16,6 +16,15 @@ export interface Review {
   comment: string;
 }
 
+// NOUVEAU : On déclare le type pour les formations
+export interface Program {
+  id: string;
+  name: string;
+  score: number;
+  reviews: number;
+  trend: 'up' | 'down' | 'stable';
+}
+
 export interface School {
   id: string;
   name: string;
@@ -26,4 +35,8 @@ export interface School {
   aiSummary: string;
   reviewCount: number;
   recentReviews: Review[];
+  
+  // NOUVEAU : On ajoute la propriété à l'interface
+  isPremium?: boolean;
+  programs?: Program[];
 }
