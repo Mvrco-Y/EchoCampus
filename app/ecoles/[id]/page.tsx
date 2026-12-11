@@ -1,16 +1,11 @@
 // app/ecoles/[id]/page.tsx
-export const instant = false; // Débloque le pré-rendu pour cette page dynamique
-
 import Link from 'next/link';
 import { getSchool } from '../../../lib/data';
 import './fiche.css';
 
-export default async function FicheEcole({ params }: { params: Promise<{ id: string }> }) {
-  // On attend les paramètres comme demandé par Next.js
-  const resolvedParams = await params;
-  
-  // On récupère l'école grâce à son ID
-  const school = getSchool(resolvedParams.id);
+export default function FicheEcole({ params }: { params: { id: string } }) {
+  // On récupère l'école grâce à son ID directement (sans await)
+  const school = getSchool(params.id);
 
   // Si l'école n'existe pas, on affiche un message d'erreur
   if (!school) {
