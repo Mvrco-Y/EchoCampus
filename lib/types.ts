@@ -16,7 +16,7 @@ export interface Review {
   comment: string;
 }
 
-// NOUVEAU : On déclare le type pour les formations
+// Le type pour les formations (utilisé dans le Dashboard Premium)
 export interface Program {
   id: string;
   name: string;
@@ -25,6 +25,7 @@ export interface Program {
   trend: 'up' | 'down' | 'stable';
 }
 
+// L'interface principale de l'école
 export interface School {
   id: string;
   name: string;
@@ -36,7 +37,7 @@ export interface School {
   reviewCount: number;
   recentReviews: Review[];
   
-  // NOUVEAU : On ajoute la propriété à l'interface
+  // Propriétés Premium ajoutées récemment
   isPremium?: boolean;
   programs?: Program[];
 }
