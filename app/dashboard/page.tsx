@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { getSchool } from '../../lib/data';
+import { imagesFor } from '../ecoles/[id]/fiche-extra';
+import { DashboardCover, DashboardLogo } from './DashboardHeader';
 import './dashboard.css';
 
 const CRITERIA = [
@@ -13,20 +15,19 @@ const CRITERIA = [
   { key: 'employability', label: 'Employabilité' },
 ] as const;
 
-// DÉMO : moyenne du réseau d'écoles et thèmes détectés par l'IA
 const NETWORK = { courses: 3.9, support: 3.6, atmosphere: 4.0, employability: 3.7 };
 const MONTHS = ['Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc'];
 const THEMES = [
-  { t: 'Qualité des profs', n: 41, mood: 'pos' },
-  { t: 'Suivi en stage', n: 23, mood: 'neg' },
-  { t: 'Réseau alumni', n: 17, mood: 'neu' },
-  { t: 'Vie associative', n: 14, mood: 'pos' },
-  { t: 'Charge de travail', n: 12, mood: 'neg' },
+  { t: 'Ambiance & vie campus', n: 46, mood: 'pos' },
+  { t: 'Suivi alternance / stage', n: 24, mood: 'neg' },
+  { t: 'Rythme projets de groupe', n: 18, mood: 'neu' },
+  { t: 'Qualité des intervenants', n: 35, mood: 'pos' },
+  { t: 'Charge de travail', n: 13, mood: 'neg' },
 ];
 const ACTIONS = [
-  'Nommer un référent stage par promotion et le présenter dès la rentrée.',
-  'Organiser une rencontre alumni par trimestre pour renforcer le réseau.',
-  'Relancer un jam d’avis sur les formations en baisse sous 30 jours.',
+  'Mettre en place un point de suivi alternance / tuteur par promotion dès la rentrée.',
+  'Équilibrer le calendrier des rendus de groupe avec les semaines en entreprise.',
+  'Organiser un jam d’avis flash sur les promotions en baisse sous 30 jours.',
 ];
 
 const clamp = (n: number) => Math.min(5, Math.max(0, n));
@@ -35,12 +36,13 @@ const trendLabel = { up: '▲ En hausse', down: '▼ En baisse', stable: '● St
 
 export default function Dashboard() {
   const router = useRouter();
-  const school = getSchool('sup-rennes');
+  const school = getSchool('mydigitalschool');
   const [prog, setProg] = useState('all');
   const [done, setDone] = useState<string[]>([]);
 
   if (!school) return <main className="db-root"><p>Erreur de chargement.</p></main>;
 
+  const img = imagesFor(school.id, school.name, school.logo);
   const programs = school.programs ?? [];
   const current = programs.find((p) => p.id === prog);
   const score = current ? current.score : Number(school.globalScore);
@@ -48,7 +50,6 @@ export default function Dashboard() {
   const scores = CRITERIA.map((c) => ({ ...c, v: r1(clamp(school.scores[c.key] + offset)), net: NETWORK[c.key] }));
   const best = scores.reduce((a, c) => (c.v - c.net > a.v - a.net ? c : a), scores[0]);
 
-  // Courbe d'évolution (démo, cohérente avec la tendance)
   const slope = current?.trend === 'up' ? 0.12 : current?.trend === 'down' ? -0.12 : 0.03;
   const wob = [0.05, -0.04, 0.03, -0.02, 0.02, 0];
   const series = MONTHS.map((_, i) => r1(clamp(score - slope * (5 - i) + wob[i])));
@@ -61,7 +62,7 @@ export default function Dashboard() {
   const alerts = [
     ...programs.filter((p) => p.trend === 'down').map((p) => ({
       id: `d-${p.id}`, level: 'high', title: `Baisse sur ${p.name}`,
-      text: `Note à ${p.score}/5, tendance à la baisse. Thème détecté : « manque de suivi en stage ».`,
+      text: `Note à ${p.score}/5, tendance à la baisse. Thème détecté : « suivi alternance & charge projets ».`,
     })),
     { id: 'jam', level: 'mid', title: 'Aucun jam depuis 30 jours', text: 'Une session de collecte relance la participation et fiabilise vos moyennes.' },
     { id: 'good', level: 'good', title: `Point fort : ${best.label}`, text: `${best.v}/5, au-dessus de la moyenne du réseau (${best.net}).` },
@@ -74,17 +75,22 @@ export default function Dashboard() {
     const blob = new Blob([rows.map((r) => r.join(';')).join('\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = 'echocampus-formations.csv'; a.click();
+    a.href = url; a.download = 'echocampus-mydigitalschool.csv'; a.click();
     URL.revokeObjectURL(url);
   };
 
   return (
     <main className="db-root">
-      {/* ---------- En-tête ---------- */}
       <section className="db-hero">
-        <div className="db-cover" />
+        <div className="db-cover">
+          <DashboardCover src={img.cover} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/ecoles/certifie.png" alt="Partenaire certifié EchoCampus" className="db-stamp" />
+        </div>
+        <Link href={`/ecoles/${school.id}`} className="db-public-link">Voir la fiche publique ↗</Link>
+
         <div className="db-head">
-          <div className="db-logo">{school.logo}</div>
+          <DashboardLogo src={img.logo} name={school.name} />
           <div className="db-id">
             <span className="db-badge">✓ Partenaire certifié · Pro</span>
             <h1>{school.name}</h1>
@@ -98,7 +104,6 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* ---------- Filtre formation ---------- */}
       <div className="db-tabs" role="tablist" aria-label="Formation">
         <button role="tab" aria-selected={prog === 'all'} className={prog === 'all' ? 'is-on' : ''} onClick={() => setProg('all')}>Toutes les formations</button>
         {programs.map((p) => (
@@ -106,7 +111,6 @@ export default function Dashboard() {
         ))}
       </div>
 
-      {/* ---------- KPI ---------- */}
       <section className="db-kpis">
         <article className="db-kpi" data-c="0">
           <p>Satisfaction</p>
@@ -130,7 +134,6 @@ export default function Dashboard() {
         </article>
       </section>
 
-      {/* ---------- Évolution + critères ---------- */}
       <section className="db-grid2">
         <article className="db-card">
           <h2>Évolution de la satisfaction</h2>
@@ -173,7 +176,6 @@ export default function Dashboard() {
         </article>
       </section>
 
-      {/* ---------- Alertes + thèmes ---------- */}
       <section className="db-grid2 db-grid2-b">
         <article className="db-card">
           <h2>Alertes de l&apos;IA</h2>
@@ -209,7 +211,6 @@ export default function Dashboard() {
         </article>
       </section>
 
-      {/* ---------- Formations ---------- */}
       <section className="db-section">
         <h2 className="db-h2">Performance par formation</h2>
         <ul className="db-progs">
@@ -226,7 +227,6 @@ export default function Dashboard() {
         </ul>
       </section>
 
-      {/* ---------- Avis récents ---------- */}
       <section className="db-section">
         <h2 className="db-h2">Derniers avis vérifiés</h2>
         {school.recentReviews.length === 0 ? (
@@ -246,14 +246,12 @@ export default function Dashboard() {
         )}
       </section>
 
-      {/* ---------- Recommandations ---------- */}
       <section className="db-ai">
         <h2>Recommandations de l&apos;IA</h2>
         <p>{school.aiSummary}</p>
         <ol>{ACTIONS.map((a) => <li key={a}>{a}</li>)}</ol>
       </section>
 
-      {/* ---------- Jam ---------- */}
       <section className="db-final">
         <h2>Plus d&apos;avis, plus vite</h2>
         <p>Lancez un jam d&apos;avis sur votre campus : un QR code, 5 minutes, des dizaines de réponses vérifiées.</p>

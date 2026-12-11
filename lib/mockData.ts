@@ -2,7 +2,49 @@
 import { School } from './types';
 
 export const mockSchools: School[] = [
-  // lib/mockData.ts (extrait)
+  {
+    id: "mydigitalschool",
+    name: "MyDigitalSchool",
+    logo: "/ecoles/mydigital-logo.png",
+    emailDomain: "mydigitalschool.com",
+    globalScore: 4.3,
+    scores: { courses: 4.4, support: 4.1, atmosphere: 4.5, employability: 4.2 },
+    aiSummary: "Les étudiants apprécient l'ambiance sur le campus, la proximité avec les métiers du digital et le rythme lié à l'alternance. Point de vigilance : le suivi des missions en entreprise et la charge lors des pics de projets en groupe.",
+    reviewCount: 168,
+    isPremium: true,
+    recentReviews: [
+      {
+        id: "mds-r1",
+        author: "Camille D.",
+        date: "2026-12-04",
+        verified: true,
+        scores: { courses: 4, support: 4, atmosphere: 5, employability: 4 },
+        comment: "Très bonne ambiance et des intervenants qui connaissent vraiment le terrain. L'alternance aide beaucoup à prendre confiance.",
+      },
+      {
+        id: "mds-r2",
+        author: "Yanis M.",
+        date: "2026-11-28",
+        verified: true,
+        scores: { courses: 5, support: 4, atmosphere: 4, employability: 4 },
+        comment: "Les projets concrets sont motivants, même si les rendus de groupe tombent parfois en même temps que les semaines en entreprise.",
+      },
+      {
+        id: "mds-r3",
+        author: "Léa T.",
+        date: "2026-11-19",
+        verified: true,
+        scores: { courses: 4, support: 4, atmosphere: 5, employability: 5 },
+        comment: "Équipe pédagogique accessible et campus vivant. J'aimerais juste un suivi un peu plus régulier sur les bilans d'alternance.",
+      }
+    ],
+    programs: [
+      { id: "b3-dev", name: "Bachelor 3 Développement Web", score: 4.5, reviews: 54, trend: "up" },
+      { id: "b3-marketing-digital", name: "Bachelor 3 Webmarketing & Social Media", score: 4.0, reviews: 46, trend: "down" },
+      { id: "m1-ux-ui", name: "Mastère UX / UI Design", score: 4.4, reviews: 38, trend: "stable" },
+      { id: "m2-digital-management", name: "Mastère Direction Artistique & Digital", score: 4.3, reviews: 30, trend: "up" }
+    ]
+  },
   {
     id: "sup-rennes",
     name: "Sup'Rennes Business School",
@@ -12,9 +54,7 @@ export const mockSchools: School[] = [
     scores: { courses: 4.5, support: 3.8, atmosphere: 4.0, employability: 4.5 },
     aiSummary: "Les étudiants saluent l'excellence des cours et l'employabilité, mais notent un manque de suivi individuel en milieu d'année. Thème récurrent : 'manque de suivi en stage'.",
     reviewCount: 124,
-    recentReviews: [ /* ... garde tes avis existants ... */ ],
-    
-    // --- NOUVEAU POUR LE PREMIUM ---
+    recentReviews: [],
     programs: [
       { id: "b3-marketing", name: "Bachelor 3 Marketing", score: 3.8, reviews: 45, trend: "down" },
       { id: "b3-rh", name: "Bachelor 3 RH", score: 4.5, reviews: 32, trend: "up" },

@@ -1,19 +1,16 @@
 // app/ecoles/[id]/fiche-extra.ts
-// Données de DÉMONSTRATION (jams, événements) + images.
-// Tout est fictif et signalé comme tel sur la page. Quand les vraies données existeront
-// (lib/types.ts), il suffira de remplacer extraFor().
-
 import type { School } from '../../../lib/types';
 
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-// Mêmes noms de fichiers que l'annuaire (public/ecoles/), majuscules comprises.
 const IMAGES = [
-  { match: 'epitech',  logo: 'Epitech-logo.png',        cover: 'Epitech-cover.png' },
-  { match: 'isg',      logo: 'ISG-logo.png',            cover: 'Isg-cover.png' },
-  { match: 'tunon',    logo: 'Tunon-logo.png',          cover: 'Tunon-cover.png' },
-  { match: 'win',      logo: 'Win-logo.png',            cover: 'win-cover.png' },
-  { match: 'business', logo: 'BusinessSchool-logo.png', cover: 'BusinessSchool-cover.png' },
+  { match: 'mydigitalschool', logo: 'mydigital-logo.png', cover: 'mds-cover.png' },
+  { match: 'mds',             logo: 'mydigital-logo.png', cover: 'mds-cover.png' },
+  { match: 'epitech',         logo: 'Epitech-logo.png',   cover: 'Epitech-cover.png' },
+  { match: 'isg',             logo: 'ISG-logo.png',       cover: 'Isg-cover.png' },
+  { match: 'tunon',           logo: 'Tunon-logo.png',     cover: 'Tunon-cover.png' },
+  { match: 'win',             logo: 'Win-logo.png',       cover: 'win-cover.png' },
+  { match: 'business',        logo: 'BusinessSchool-logo.png', cover: 'BusinessSchool-cover.png' },
 ];
 
 export function imagesFor(id: string, name: string, logoField: string) {
@@ -41,12 +38,12 @@ export function extraFor(school: School) {
   ];
   const makeResults = (shift: number): JamResult[] =>
     labels.map(([k, label], i) => {
-      const d = (((h >> (i + shift)) % 9) - 2) / 10; // de -0,2 à +0,6
+      const d = (((h >> (i + shift)) % 9) - 2) / 10;
       const after = school.scores[k];
       return { label, before: round1(clamp(after - d)), after };
     });
 
-  const pastCount = h % 3; // 0, 1 ou 2 jams déjà réalisés
+  const pastCount = h % 3;
   const jams: Jam[] = [
     { id: 'j2', title: 'Jam de rentrée', date: '14 oct. 2026', participants: Math.max(8, Math.round(school.reviewCount * 0.3)), results: makeResults(1) },
     { id: 'j1', title: 'Jam de fin de semestre', date: '24 juin 2026', participants: Math.max(6, Math.round(school.reviewCount * 0.22)), results: makeResults(3) },
