@@ -15,10 +15,29 @@ const CRITERIA = [
 type Key = (typeof CRITERIA)[number]['key'];
 
 // Recherche sans accents ni majuscules
-const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 const initials = (name: string) =>
   name.split(/[\s'’-]+/).filter((w) => w.length > 1).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+
+// Tes images dans public/ecoles/ (noms EXACTS, majuscules comprises : la prod les distingue).
+// "match" = un mot du nom ou de l'id de l'école. L'ordre compte : le premier qui correspond gagne.
+const IMAGES = [
+  { match: 'epitech',  logo: 'Epitech-logo.png',        cover: 'Epitech-cover.png' },
+  { match: 'isg',      logo: 'ISG-logo.png',            cover: 'Isg-cover.png' },
+  { match: 'tunon',    logo: 'Tunon-logo.png',          cover: 'Tunon-cover.png' },
+  { match: 'win',      logo: 'Win-logo.png',            cover: 'win-cover.png' },
+  { match: 'business', logo: 'BusinessSchool-logo.png', cover: 'BusinessSchool-cover.png' },
+];
+
+function imagesFor(id: string, name: string, logoField: string) {
+  const words = norm(`${name} ${id}`).split(/[^a-z0-9]+/);
+  const f = IMAGES.find((i) => words.includes(i.match));
+  return {
+    logo: /^(\/|https?:)/.test(logoField) ? logoField : `/ecoles/${f ? f.logo : `${id}-logo.png`}`,
+    cover: `/ecoles/${f ? f.cover : `${id}-cover.png`}`,
+  };
+}
 
 export default function Ecoles() {
   const schools = getSchools();
@@ -52,12 +71,22 @@ export default function Ecoles() {
 
   const activeFilters = (searchTerm ? 1 : 0) + strong.length + (minScore > 0 ? 1 : 0);
   const reset = () => { setSearchTerm(''); setStrong([]); setMinScore(0); };
+  const totalReviews = schools.reduce((n, s) => n + s.reviewCount, 0);
 
   return (
     <div className="ecoles-container">
-      <div className="ecoles-header">
+      <header className="ecoles-header">
+        {/* Formes décoratives animées */}
+        <span className="deco deco-sun" aria-hidden="true" />
+        <span className="deco deco-ring" aria-hidden="true" />
+        <span className="deco deco-square" aria-hidden="true" />
+        <span className="deco deco-dot" aria-hidden="true" />
+        <span className="deco deco-pill" aria-hidden="true" />
+
         <p className="ecoles-kicker">Annuaire</p>
-        <h1 className="ecoles-title">Trouve l&apos;école qui te ressemble.</h1>
+        <h1 className="ecoles-title">
+          Trouve l&apos;école qui <span className="hl">te ressemble.</span>
+        </h1>
         <p className="ecoles-subtitle">
           Découvrez les retours vérifiés des étudiants sur les établissements.
         </p>
@@ -69,6 +98,31 @@ export default function Ecoles() {
           onChange={(e) => setSearchTerm(e.target.value)}
           className="search-input"
         />
+
+        <ul className="ecoles-stats">
+          <li><strong>{schools.length}</strong> écoles</li>
+          <li><strong>{totalReviews}</strong> avis vérifiés</li>
+          <li><strong>4</strong> critères notés</li>
+        </ul>
+      </header>
+
+      {/* Bandeau de logos qui défile */}
+      <div className="ecoles-marquee" aria-hidden="true">
+        <div className="marquee-track">
+          {[...schools, ...schools, ...schools, ...schools].map((s, i) => {
+            const img = imagesFor(s.id, s.name, s.logo);
+            return (
+              <span className="marquee-item" key={i}>
+                <span className="marquee-logo">
+                  <span>{initials(s.name)}</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={img.logo} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                </span>
+                {s.name}
+              </span>
+            );
+          })}
+        </div>
       </div>
 
       <div className="ecoles-filters">
@@ -119,14 +173,22 @@ export default function Ecoles() {
       <div className="ecoles-grid">
         {filteredSchools.length > 0 ? (
           filteredSchools.map((school, i) => {
-            const logoSrc = /^(\/|https?:)/.test(school.logo) ? school.logo : `/ecoles/${school.id}/logo.png`;
+            const img = imagesFor(school.id, school.name, school.logo);
+            const best = CRITERIA.reduce((a, c) => (school.scores[c.key] > school.scores[a.key] ? c : a), CRITERIA[0]);
             return (
-              <Link href={`/ecoles/${school.id}`} key={school.id} className="school-card">
-                <div className="school-cover" data-tone={i % 4}>
-                  {/* Photo facultative : public/ecoles/<id>/cover.jpg */}
+              <Link
+                href={`/ecoles/${school.id}`}
+                key={school.id}
+                className="school-card"
+                data-tone={i % 5}
+                style={{ ['--i' as string]: i }}
+              >
+                <div className="school-cover">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/ecoles/${school.id}/cover.jpg`} alt="" loading="lazy"
+                  <img src={img.cover} alt="" loading="lazy"
                     onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/ecoles/certifie.png" alt="Avis certifiés par Echo Campus" className="school-stamp" />
                   <span className="school-badge">
                     {Number(school.globalScore).toFixed(1)}<small>/5</small>
                   </span>
@@ -135,23 +197,19 @@ export default function Ecoles() {
                 <div className="school-card-header">
                   <span className="school-logo">
                     <span className="school-initials">{initials(school.name)}</span>
-                    {/* Logo facultatif : public/ecoles/<id>/logo.png */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={logoSrc} alt="" loading="lazy"
+                    <img src={img.logo} alt="" loading="lazy"
                       onError={(e) => { e.currentTarget.style.display = 'none'; }} />
                   </span>
                   <h2 className="school-name">{school.name}</h2>
                 </div>
 
-                <ul className="school-scores-mini">
-                  {CRITERIA.map((c) => (
-                    <li key={c.key} className={strong.includes(c.key) ? 'is-hot' : ''}>
-                      <span>{c.label}</span>
-                      <i><b style={{ width: `${(school.scores[c.key] / 5) * 100}%` }} /></i>
-                      <strong>{school.scores[c.key]}</strong>
-                    </li>
-                  ))}
-                </ul>
+                {school.aiSummary && <p className="school-summary">{school.aiSummary}</p>}
+
+                <div className="school-strength">
+                  <span>Point fort</span>
+                  <strong>{best.label}</strong>
+                </div>
 
                 <div className="school-card-footer">
                   <span className="review-count">{school.reviewCount} avis vérifiés</span>
